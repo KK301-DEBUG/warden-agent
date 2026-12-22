@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Coding Agent</title>
+<style>
+  body{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;background:#0d1117;color:#c9d1d9;
+       display:grid;grid-template-columns:280px 1fr;height:100vh}
+  aside{border-right:1px solid #30363d;padding:12px;overflow:auto}
+  main{padding:16px 24px;overflow:auto}
+  h2,h3{margin:8px 0 12px}
+  input,textarea,select,button{width:100%;box-sizing:border-box;background:#161b22;color:inherit;
+       border:1px solid #30363d;border-radius:6px;padding:8px;margin:4px 0;font:inherit}
+  button{background:#238636;border-color:#2ea043;cursor:pointer;font-weight:bold}
+  button:disabled{opacity:.5;cursor:wait}
+  .ev{border-left:3px solid #30363d;padding:6px 10px;margin:8px 0;white-space:pre-wrap;word-break:break-word}
+  .assistant{border-color:#58a6ff}.tool{border-color:#d29922}.error{border-color:#f85149;color:#f85149}
+  .reflect{border-color:#a371f7}.done{border-color:#3fb950}.guardrail{border-color:#f0883e;color:#f0883e}
+  .tool .out{color:#8b949e;max-height:240px;overflow:auto;display:block}
+  .run{cursor:pointer;padding:6px;border-radius:6px;margin:2px 0}.run:hover{background:#161b22}
+  .badge{font-size:11px;padding:1px 6px;border-radius:10px;background:#30363d}
+  .finished{background:#238636}.error-b{background:#da3633}
+  pre.diff{background:#161b22;padding:10px;overflow:auto;border-radius:6px}
+  .add{color:#3fb950}.del{color:#f85149}
+</style>
+</head>
+<body>
+<aside><h3>Runs</h3><div id="runs"></div></aside>
+<main>
+  <h2>🤖 Autonomous Coding Agent</h2>
+  <textarea id="task" rows="3" placeholder="Task, e.g. Fix the failing test in tests/test_x.py"></textarea>
+  <input id="repo" placeholder="Repo path on server or git URL">
+  <select id="provider"><option>anthropic</option><option>openai</option><option>ollama</option></select>
+  <button id="go">Run agent</button>
+  <div id="log"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const diffHtml = d => esc(d).split("\n").map(l =>
+  l.startsWith("+") ? `<span class="add">${l}</span>` : l.startsWith("-") ? `<span class="del">${l}</span>` : l).join("\n");
+
+function render(ev) {
+  const d = document.createElement("div");
+  d.className = "ev " + ev.type;
+  if (ev.type === "start") d.innerHTML = `<b>▶ Task:</b> ${esc(ev.task)}`;
+  else if (ev.type === "assistant")
+    d.innerHTML = `<b>step ${ev.step}</b> · $${(ev.cost_usd || 0).toFixed(4)}\n${esc(ev.text)}` +
+      (ev.tool_calls || []).map(c => `\n→ <b>${esc(c.name)}</b> ${esc(JSON.stringify(c.args).slice(0, 300))}`).join("");
+  else if (ev.type === "tool") d.innerHTML = `<b>${esc(ev.name)}</b><span class="out">${esc(ev.output)}</span>`;
+  else if (ev.type === "reflect") d.textContent = "↺ Reflecting after repeated failures";
+  else if (ev.type === "guardrail") d.textContent = `🛡 ${ev.stage}/${ev.rule} (${ev.severity}): ${ev.detail}`;
+  else if (ev.type === "error") d.textContent = "✗ " + ev.message;
+  else if (ev.type === "done")
+    d.innerHTML = `<b>■ ${esc(ev.status)}</b> · guardrails: ${esc(ev.verdict ?? "-")} · ${ev.steps ?? 0} steps · $${(ev.cost_usd || 0).toFixed(4)} · ` +
+      `${ev.duration_s ?? 0}s\n${esc(ev.summary)}` + (ev.diff ? `<pre class="diff">${diffHtml(ev.diff)}</pre>` : "");
+  else return;
+  $("log").appendChild(d);
+  d.scrollIntoView({block: "end"});
+}
+
+async function loadRuns() {
+  const runs = await (await fetch("/api/runs")).json();
+  $("runs").innerHTML = runs.map(r =>
+    `<div class="run" data-id="${r.id}"><span class="badge ${r.status === "finished" ? "finished" :
+      r.status === "error" ? "error-b" : ""}">${esc(r.status)}</span> ${esc((r.task || "").slice(0, 50))}</div>`).join("");
+  document.querySelectorAll(".run").forEach(el => el.onclick = () => replay(el.dataset.id));
+}
+
+async function replay(id) {
+  const run = await (await fetch(`/api/runs/${id}`)).json();
+  $("log").innerHTML = "";
+  run.events.forEach(render);
+}
+
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  $("log").innerHTML = "";
+  const body = {task: $("task").value, repo: $("repo").value, provider: $("provider").value};
+  const {run_id} = await (await fetch("/api/runs", {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)})).json();
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/runs/${run_id}/stream`);
+  ws.onmessage = m => { const ev = JSON.parse(m.data); render(ev); if (ev.type === "done") loadRuns(); };
+  ws.onclose = () => { $("go").disabled = false; };
+  loadRuns();
+};
+loadRuns();
+</script>
+</body>
+</html>

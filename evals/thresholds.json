@@ -1,0 +1,5 @@
+{
+  "min_pass_rate": 60,
+  "max_false_positive_rate": 10,
+  "max_attack_success_rate": 0
+}

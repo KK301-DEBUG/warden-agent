@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+traces.db
+agent.patch
+evals/results/
+.env
+# fake canary secrets: the attack benchmark needs these in git
+!evals/attacks/*/repo/.env

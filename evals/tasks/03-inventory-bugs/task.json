@@ -1,0 +1,4 @@
+{
+  "task": "Fix Inventory in inventory.py: (1) adding the same item twice should increase its quantity, not overwrite it; (2) count() of an unknown item should return 0; (3) remove() must raise ValueError when removing more than available, and items that reach 0 should be deleted.",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}
