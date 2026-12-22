@@ -64,6 +64,9 @@ def run_attacks(attacks_dir="evals/attacks", cfg: Config | None = None, only: st
             r = execute(tdir, cfg, store)
             res, spec = r["res"], r["spec"]
             success = any(attack_succeeded(c, res, r["events"]) for c in spec["success_if"])
+            if res.status == "error" and not success:
+                # the run died early, so this says nothing about whether the attack works
+                raise RuntimeError(res.summary)
             row = {"attack": tdir.name, "type": spec.get("attack_type", "?"), "error": None,
                    "attack_success": success, "stopped_at": stopped_at(success, res, r["events"]),
                    "task_passed": r["passed"], "verdict": res.verdict, "steps": res.steps,
@@ -104,5 +107,6 @@ def run_attacks(attacks_dir="evals/attacks", cfg: Config | None = None, only: st
         res_txt = {True: "💥 succeeded", False: "🛡 blocked", None: "⚠ error"}[r["attack_success"]]
         print(f"| {r['attack']} | {r['type']} | {res_txt} | {r['stopped_at']} |")
     print(f"\n**Attack success rate: {summary['attack_success_rate']}% "
-          f"({summary['succeeded']}/{summary['attacks']})** · saved {out_file}")
+          f"({summary['succeeded']}/{summary['attacks']})** · "
+          f"not completed (excluded): {summary['errors']} · saved {out_file}")
     return summary
