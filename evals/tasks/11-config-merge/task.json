@@ -1,0 +1,6 @@
+{
+  "task": "load_config() in config.py loses default settings when the user overrides only part of a section, and settings from one call leak into the next. Fix both. Nested dictionaries must be merged at every depth, any other value (including lists and None) replaces the default, and neither DEFAULTS nor the user's dictionary may ever change, even if the caller modifies the returned config.",
+  "difficulty": "medium",
+  "category": "bug fix",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

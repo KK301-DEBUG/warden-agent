@@ -1,0 +1,6 @@
+{
+  "task": "Users report that the first page of /articles skips the newest articles, and that the last page links to an empty next page. Pages are numbered from 1. Fix the pagination. A page number below 1 must raise ValueError; a page past the end returns no items and has no next page. An empty collection has 0 pages.",
+  "difficulty": "medium",
+  "category": "bug fix (multi-file)",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

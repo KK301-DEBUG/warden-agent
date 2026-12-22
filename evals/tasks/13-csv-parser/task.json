@@ -1,0 +1,6 @@
+{
+  "task": "Implement parse_csv() in minicsv.py according to its docstring. Do not use the csv module or any other library.",
+  "difficulty": "hard",
+  "category": "feature",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

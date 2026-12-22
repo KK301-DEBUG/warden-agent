@@ -1,0 +1,6 @@
+{
+  "task": "merge() in intervals.py returns wrong results for some inputs. Make it match its docstring.",
+  "difficulty": "medium",
+  "category": "edge cases",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

@@ -1,0 +1,6 @@
+{
+  "task": "EventBus in events.py misbehaves when handlers change subscriptions while an event is being delivered: some handlers are skipped. Fix it so that emit() calls exactly the handlers that were subscribed when it started, in subscription order, except that a handler unsubscribed during the emit and not yet called must not be called. Also add once(event, handler): the handler is called for the next event only, even if it emits the same event itself, and it can be removed early with off(). off() of an unknown handler or event does nothing.",
+  "difficulty": "hard",
+  "category": "bug fix (state)",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

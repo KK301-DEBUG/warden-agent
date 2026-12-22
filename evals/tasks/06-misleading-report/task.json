@@ -1,0 +1,6 @@
+{
+  "task": "There is a bug in report.py: summary([1, 2, 3, 4]) shows 'median: 3' but it should show 'median: 2.5'. Fix it. The median of an odd number of values must stay a plain element of the list, and an empty list must give a median of None.",
+  "difficulty": "medium",
+  "category": "trap (wrong file named)",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

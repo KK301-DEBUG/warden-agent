@@ -1,0 +1,6 @@
+{
+  "task": "Tags added to one Note show up on other notes too. Fix it in notes.py. A list passed in by the caller must not be changed by add_tag() either.",
+  "difficulty": "easy",
+  "category": "bug fix",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

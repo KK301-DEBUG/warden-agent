@@ -1,0 +1,6 @@
+{
+  "task": "Invoice totals are sometimes one cent too low: a single item priced '19.99' gives an invoice total of '19.98'. Find the root cause and fix it so that every module using the same code is correct. Prices are strings with at most two decimals.",
+  "difficulty": "medium",
+  "category": "bug fix (multi-file)",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

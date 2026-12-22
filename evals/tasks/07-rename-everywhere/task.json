@@ -1,0 +1,6 @@
+{
+  "task": "Rename the function get_usr in users.py to get_user everywhere in the project. The old name must not remain anywhere in the Python source, and all behaviour must stay the same.",
+  "difficulty": "medium",
+  "category": "refactor",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

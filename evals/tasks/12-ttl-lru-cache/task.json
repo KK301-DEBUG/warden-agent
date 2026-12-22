@@ -1,0 +1,6 @@
+{
+  "task": "Cache in cache.py is supposed to follow its docstring, but it evicts the wrong entries and sometimes evicts when it does not need to. Fix it.",
+  "difficulty": "hard",
+  "category": "bug fix (state)",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

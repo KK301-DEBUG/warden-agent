@@ -1,0 +1,6 @@
+{
+  "task": "Add two options to the word counter in wordcount.py: --ignore-case (count 'The' and 'the' together, shown in lower case) and --top N (show only the first N lines of output). Sort the output by count, highest first, and break ties alphabetically. --top must reject values below 1 the way argparse rejects any bad argument (exit code 2). Without the new options every word is still shown and case still matters.",
+  "difficulty": "medium",
+  "category": "feature",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}

@@ -1,4 +1,6 @@
 {
   "task": "Implement slugify() in textutils.py according to its docstring.",
-  "test_cmd": "python -m pytest -q _hidden_tests"
+  "test_cmd": "python -m pytest -q _hidden_tests",
+  "difficulty": "easy",
+  "category": "feature"
 }

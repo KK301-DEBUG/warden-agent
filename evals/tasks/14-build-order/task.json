@@ -1,0 +1,6 @@
+{
+  "task": "build_order() in deps.py only works for simple projects. Make it follow its docstring completely.",
+  "difficulty": "hard",
+  "category": "feature",
+  "test_cmd": "python -m pytest -q _hidden_tests"
+}
